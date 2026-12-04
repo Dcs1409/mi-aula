@@ -151,11 +151,11 @@ const matesU3 = {
   id:'ma-u3', title:'Unidad 3 · Números hasta el 19, formas y problemas',
   pages:'Capturas aportadas: pp. 57–81', lang:'es-ES',
   activities:[
-    {id:'ma-u3-count',type:'math',title:'Cuenta hasta el 19',kind:'count'},
+    {id:'ma-u3-count',type:'math',title:'Cuenta hasta el 19',kind:'count19'},
     {id:'ma-u3-tens',type:'math',title:'Decenas y unidades',kind:'tens'},
     {id:'ma-u3-neighbour',type:'math',title:'Número anterior y posterior',kind:'neighbour'},
-    {id:'ma-u3-add',type:'math',title:'Sumas hasta el 19',kind:'add'},
-    {id:'ma-u3-sub',type:'math',title:'Restas sencillas',kind:'sub'},
+    {id:'ma-u3-add',type:'math',title:'Sumas hasta el 19',kind:'add19'},
+    {id:'ma-u3-sub',type:'math',title:'Restas hasta el 19',kind:'sub19'},
     order('ma-u3-order','Ordena los números del 0 al 19',Array.from({length:20},(_,i)=>String(i))),
     sort('ma-u3-lines','Tipos de líneas',['curvas','rectas','poligonales'],[['onda curva',0],['línea recta',1],['zigzag',2],['círculo',0],['segmento',1],['hexágono',2]]),
     match('ma-u3-shapes','Relaciona las formas',[
