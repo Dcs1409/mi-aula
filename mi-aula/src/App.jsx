@@ -28,7 +28,9 @@ export function daily(profile, date) {
 function Activity({ activity, level, settings, onDone, back, next }) {
   const lang = activity.lang || activity.unit.lang || activity.subject.lang
   const resolved = lang === 'en' ? settings.english : lang
+  const english = lang === 'en' || lang === 'en-GB' || lang === 'en-US'
   const say = (t) => speak(String(t), resolved, settings)
+  const ui = english ? { back: '← Back', instructions: '🔊 Instructions', stop: '⏹ Stop', completed: 'Activity completed!', noMistakes: 'No mistakes!', corrected: 'You corrected', mistake: 'mistake', mistakes: 'mistakes', repeat: '🔁 Try again', continue: 'Continue', help: 'Need help in Spanish?' } : { back: '← Volver', instructions: '🔊 Instrucciones', stop: '⏹ Detener', completed: '¡Actividad terminada!', noMistakes: '¡Sin ningún fallo!', corrected: 'Has corregido', mistake: 'fallo', mistakes: 'fallos', repeat: '🔁 Repetir', continue: 'Continuar', help: '¿Necesitas ayuda en español?' }
   const [run, setRun] = useState(0), [result, setResult] = useState(null)
   const started = useRef(Date.now())
   useEffect(() => stop, [])
@@ -40,22 +42,22 @@ function Activity({ activity, level, settings, onDone, back, next }) {
     onDone({ id: activity.id, stars, mistakes, seconds: Math.round((Date.now() - started.current) / 1000), date: today() })
   }
   return <main>
-    <button className="btn" onClick={back}>← Volver</button>
+    <button className="btn" onClick={back}>{ui.back}</button>
     <h2>{activity.title}</h2>
     <p className="hint">{activity.unit.title} · {resolved}</p>
     <div className="row center">
-      <button className="btn hear" onClick={() => speak(instructions[activity.type], 'es-ES', settings)}>🔊 Instrucciones</button>
-      <button className="btn" onClick={stop}>⏹ Detener</button>
+      <button className="btn hear" onClick={() => speak(instructions[activity.type][english ? 'en' : 'es'], resolved, settings)}>{ui.instructions}</button>
+      <button className="btn" onClick={stop}>{ui.stop}</button>
     </div>
     {result ? <section className="panel result">
       <p className="stars">{'⭐'.repeat(result.stars)}</p>
-      <h2>¡Actividad terminada!</h2>
-      <p>{result.mistakes === 0 ? 'Sin ningún fallo.' : `Has corregido ${result.mistakes} ${result.mistakes === 1 ? 'fallo' : 'fallos'}.`}</p>
+      <h2>{ui.completed}</h2>
+      <p>{result.mistakes === 0 ? ui.noMistakes : `${ui.corrected} ${result.mistakes} ${result.mistakes === 1 ? ui.mistake : ui.mistakes}.`}</p>
       <div className="row center">
-        <button className="btn" onClick={() => { setResult(null); setRun(run + 1); started.current = Date.now() }}>🔁 Repetir</button>
-        <button className="btn primary" onClick={next}>Continuar</button>
+        <button className="btn" onClick={() => { setResult(null); setRun(run + 1); started.current = Date.now() }}>{ui.repeat}</button>
+        <button className="btn primary" onClick={next}>{ui.continue}</button>
       </div>
-    </section> : <Game key={run} noVoice={noVoice} activity={activity} level={level} say={say} done={done}/>}
+    </section> : <Game key={run} noVoice={noVoice} activity={activity} level={level} say={say} done={done} lang={english ? 'en' : 'es'}/>}
   </main>
 }
 
