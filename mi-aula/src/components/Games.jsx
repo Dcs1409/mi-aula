@@ -8,9 +8,9 @@ const TXT = {
   es: {
     hear: 'Escuchar', repeat: 'Escuchar / repetir', listenHint: 'Toca cada dibujo para escucharlo',
     finish: '¡Terminado!', chooseHint: 'Mira, escucha y elige la respuesta correcta.',
-    noVoice: '{tx(lang, 'noVoice')}', count: 'de',
+    noVoice: 'No hay voz disponible. Un adulto puede leer:', count: 'de',
     veryGood: '🌟 ¡Muy bien!', tryAgain: '💪 Casi. Prueba otra vez.',
-    matchHint: '{tx(lang, 'matchHint')}',
+    matchHint: 'Toca una palabra y después su dibujo.',
     spellHint: 'Arrastra las letras para completar la palabra.',
     sortHint: 'Arrastra cada ficha a su cesta.',
     orderHint: 'Toca las fichas en orden, empezando por el primero.',
@@ -29,6 +29,11 @@ const TXT = {
   }
 }
 const tx = (lang, key) => (TXT[lang] || TXT.es)[key]
+
+function Feedback({ state, lang = 'es' }) {
+  const message = state === 'ok' ? tx(lang, 'veryGood') : state === 'no' ? tx(lang, 'tryAgain') : ''
+  return <p className={'feedback ' + (state || '')} role="status">{message}</p>
+}
 
 function useFeedback() {
   const [state, set] = useState(null)
