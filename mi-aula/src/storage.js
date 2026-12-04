@@ -4,12 +4,13 @@ export const initial = () => ({
     { id: 'a', name: 'Peque 1', avatar: '🦊', level: 1, stars: 0, log: [] },
     { id: 'b', name: 'Peque 2', avatar: '🐼', level: 2, stars: 0, log: [] }
   ],
+  trackingMode: 'testing',
   settings: { english: 'en-GB', rate: 0.85, voices: {} }
 })
 export function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY))
-    return d?.profiles?.length === 2 ? d : initial()
+    return d?.profiles?.length === 2 ? { ...d, trackingMode: d.trackingMode || 'testing' } : initial()
   } catch { return initial() }
 }
 export function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* sin almacenamiento */ } }
