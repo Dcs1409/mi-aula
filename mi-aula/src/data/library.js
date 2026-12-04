@@ -19,6 +19,7 @@ const match = (id, title, words) => ({ id, type: 'match', title, words })
 const spell = (id, title, words) => ({ id, type: 'spell', title, words })
 const quiz = (id, title, questions) => ({ id, type: 'quiz', title, questions })
 const sort = (id, title, bins, items) => ({ id, type: 'sort', title, bins, items })
+const order = (id, title, sequence) => ({ id, type: 'order', title, sequence })
 const vocab = (id, words, spellWords) => [
   listen(id + '-l', 'Escucha y observa', words),
   pick(id + '-p', 'Escucha y elige', words),
