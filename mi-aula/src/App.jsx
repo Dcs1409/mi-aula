@@ -117,13 +117,49 @@ export default function App() {
   if (view.name === 'voices') return <main>{header}<VoiceSettings data={data} setData={setData}/></main>
 
   const plan = daily(profile, today())
-  return <main>{header}
-    <h2>Hoy toca…</h2>
-    <section className="panel">{plan.map(a => <Row key={a.id} a={a} ok={doneToday.has(a.id)}/>)}
-      <p className="hint">{plan.filter(a => doneToday.has(a.id)).length} de 3 completadas</p></section>
-    <button className="subject vow" style={{ background: vowels.color }} onClick={() => go('subject', { id: vowels.id })}>{vowels.icon} Vocales</button>
-    <h2>Asignaturas</h2>
-    <div className="grid">{subjects.map(s => <button key={s.id} className="subject" style={{ background: s.color }} onClick={() => go('subject', { id: s.id })}><span className="icon emoji">{s.icon}</span>{s.name}</button>)}</div>
-    <div className="row center"><button className="btn" onClick={() => go('rewards')}>🎁 Premios</button><button className="btn" onClick={() => go('voices')}>🗣 Voces</button></div>
+  const completed = plan.filter(a => doneToday.has(a.id)).length
+  const progress = Math.round(completed / 3 * 100)
+  const subjectProgress = (s) => {
+    const ids = s.units.flatMap(u => u.activities.map(a => a.id))
+    const finished = ids.filter(id => doneIds.has(id)).length
+    return ids.length ? Math.round(finished / ids.length * 100) : 0
+  }
+  return <main className="adventure-home">
+    {header}
+    <section className="welcome-banner">
+      <div className="guide" aria-hidden="true">🦊</div>
+      <div className="welcome-copy">
+        <p className="eyebrow">¡TU AVENTURA DE HOY!</p>
+        <h1>¡Hola, {profile.name}!</h1>
+        <p>Tu explorador te espera. ¿Empezamos?</p>
+      </div>
+    </section>
+    <section className="mission-card">
+      <div className="mission-top"><span>🧭 MISIÓN DEL DÍA</span><b>{completed}/3</b></div>
+      <h2>Pequeños pasos, grandes descubrimientos</h2>
+      <div className="progress-track"><span style={{width: progress + '%'}}/></div>
+      <div className="mission-list">{plan.map((a, i) =>
+        <button key={a.id} className={'mission-stop' + (doneToday.has(a.id) ? ' mission-done' : '')} onClick={() => open(a)}>
+          <span className="mission-number">{doneToday.has(a.id) ? '✓' : ['1','2','3'][i]}</span>
+          <span className="mission-info"><b>{a.title}</b><small>{a.subject.name} · {a.unit.title}</small></span>
+          <span className="mission-go">{doneToday.has(a.id) ? '⭐' : '▶'}</span>
+        </button>)}</div>
+      {completed === 3 && <p className="mission-celebrate">🎉 ¡Misión completada! ¡Lo has conseguido!</p>}
+    </section>
+    <div className="world-heading"><div><p className="eyebrow">ELIGE TU CAMINO</p><h2>Explora tus mundos</h2></div><span>🌈</span></div>
+    <div className="world-grid">{subjects.map((s, i) =>
+      <button key={s.id} className="world-card" style={{'--world-color': s.color}} onClick={() => go('subject', { id: s.id })}>
+        <span className="world-art">{s.icon}</span>
+        <span className="world-name">{s.name}</span>
+        <span className="world-progress"><span style={{width: subjectProgress(s) + '%'}}/></span>
+        <small>{subjectProgress(s)}% explorado</small>
+        <span className="world-enter">Entrar →</span>
+      </button>)}</div>
+    <div className="home-footer">
+      <button className="btn" onClick={() => go('subject', { id: vowels.id })}>🔤 Jugar con las vocales</button>
+      <button className="btn" onClick={() => go('rewards')}>🏆 Mi colección · {profile.stars} ⭐</button>
+      <button className="btn" onClick={() => go('voices')}>🗣 Ajustar voz</button>
+    </div>
+    <p className="gentle-note">Cada misión es una oportunidad para aprender. ¡A tu ritmo! 💛</p>
   </main>
 }
