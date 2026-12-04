@@ -52,18 +52,24 @@ export default function Adults({ data, setData }) {
     <label>¿Cuánto es {a} × {b}?<input inputMode="numeric" value={value} onChange={e => setValue(e.target.value)} data-gate={a * b}/></label>
     <button className="btn primary">Entrar</button>
   </form>
+  const beginRealTracking = () => setData(d => ({ ...d, trackingMode: 'real', profiles: d.profiles.map(p => ({ ...p, stars: 0, log: [] })) }))
   const edit = (id, patch) => setData(d => ({ ...d, profiles: d.profiles.map(p => p.id === id ? { ...p, ...patch } : p) }))
   return <>
+    <section className="panel tracking-status">
+      <h2>Seguimiento del aprendizaje</h2>
+      <p>{data.trackingMode === 'real' ? '🟢 Seguimiento real activado' : '🧪 Modo de pruebas: las puntuaciones actuales son provisionales.'}</p>
+      {data.trackingMode !== 'real' && <><p>Cuando todo esté listo, esta acción conservará los nombres y niveles de los niños y reiniciará únicamente estrellas e historial de pruebas.</p><Danger label="Iniciar seguimiento real y limpiar pruebas" onYes={beginRealTracking}/></>}
+    </section>
     {data.profiles.map(p => <section className="panel" key={p.id}>
       <h2>{p.avatar} {p.name || 'Sin nombre'}</h2>
       <label>Nombre<input value={p.name} maxLength={16} onChange={e => edit(p.id, { name: e.target.value })}/></label>
       <label>Nivel<select value={p.level} onChange={e => edit(p.id, { level: +e.target.value })}><option value={1}>Nivel 1 · 5 años (menos opciones)</option><option value={2}>Nivel 2 · 6 años (más reto)</option></select></label>
       <p><b>⭐ {p.stars}</b> estrellas · {p.log.length} actividades terminadas · {Math.round(p.log.reduce((t, x) => t + x.seconds, 0) / 60)} min</p>
-      <table><thead><tr><th>Asignatura</th><th>Hechas</th><th>Fallos</th></tr></thead><tbody>
+      <table><thead><tr><th>Asignatura</th><th>Hechas</th><th>Intentos</th><th>Fallos</th></tr></thead><tbody>
         {allSubjects.map(s => {
           const total = allActivities.filter(x => x.subject.id === s.id)
           const log = p.log.filter(l => total.some(x => x.id === l.id))
-          return <tr key={s.id}><td>{s.name}</td><td>{new Set(log.map(l => l.id)).size}/{total.length}</td><td>{log.reduce((t, l) => t + l.mistakes, 0)}</td></tr>
+          return <tr key={s.id}><td>{s.name}</td><td>{new Set(log.map(l => l.id)).size}/{total.length}</td><td>{log.length}</td><td>{log.reduce((t, l) => t + l.mistakes, 0)}</td></tr>
         })}
       </tbody></table>
       <h3>Últimas actividades</h3>
