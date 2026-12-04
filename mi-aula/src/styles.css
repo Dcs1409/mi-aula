@@ -64,3 +64,5 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{border-bottom:1
 .home-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:20px 0 8px}
 .gentle-note{font-size:.82rem;color:#716b83;margin:14px 0}
 @media(max-width:480px){.adventure-home{padding:12px}.welcome-banner{padding:14px;gap:12px}.guide{flex-basis:76px;width:76px;height:76px;font-size:48px;border-radius:22px}.welcome-copy h1{font-size:1.8rem}.world-card{min-height:165px;padding:12px}.mission-card{padding:14px}}
+
+.tracking-status{border-color:#d8c9f4;background:#faf7ff}.tracking-status p{font-size:.92rem;line-height:1.45}
