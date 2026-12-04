@@ -3,7 +3,9 @@ import Icon from './Icon.jsx'
 
 export const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]] } return r }
 const sample = (a, n) => shuffle(a).slice(0, n)
-const Hear = ({ onClick, label = 'Escuchar' }) => <button className="btn hear" onClick={onClick}>🔊 {label}</button>
+const Hear = ({ onClick, label = 'Escuchar', lang = 'es' }) => <button className="btn hear" onClick={onClick}>🔊 {label}</button>
+const TXT = { es: { hear: 'Escuchar', repeat: 'Escuchar / repetir', listenHint: 'Toca cada dibujo para escucharlo', finish: '¡Terminado!', chooseHint: 'Mira, escucha y elige la respuesta correcta.', noVoice: 'No hay voz disponible. Un adulto puede leer:', count: 'de', veryGood: '🌟 ¡Muy bien!', tryAgain: '💪 Casi. Prueba otra vez.', matchHint: 'Toca una palabra y después su dibujo.', spellHint: 'Arrastra las letras para completar la palabra.', sortHint: 'Arrastra cada ficha a su cesta.', orderHint: 'Toca las fichas en orden, empezando por el primero.', whoHint: 'Escucha la descripción y toca la cara correcta.' }, en: { hear: 'Listen', repeat: 'Listen / repeat', listenHint: 'Tap each picture to hear the word', finish: 'Finished!', chooseHint: 'Look, listen and choose the correct answer.', noVoice: 'No voice is available. An adult can read:', count: 'of', veryGood: '🌟 Well done!', tryAgain: '💪 Nearly! Try again.', matchHint: 'Tap a word, then tap its picture.', spellHint: 'Drag the letters to complete the word.', sortHint: 'Drag each card into the correct basket.', orderHint: 'Tap the cards in order, starting with the first one.', whoHint: 'Listen to the description and tap the correct face.' } }
+const tx = (lang, key) => (TXT[lang] || TXT.es)[key]
 
 function Feedback({ state }) {
   return <p className={'feedback ' + (state || '')} role="status">{state === 'ok' ? '🌟 ¡Muy bien!' : state === 'no' ? '💪 Casi. Prueba otra vez.' : ' '}</p>
@@ -16,7 +18,7 @@ function useFeedback() {
   return { state, set, mistakes, busy, wrong, right }
 }
 
-function Listen({ activity, say, done }) {
+function Listen({ activity, say, done, lang = 'es' }) {
   const [heard, setHeard] = useState([])
   return <>
     <div className="grid">{activity.words.map(w =>
@@ -24,13 +26,13 @@ function Listen({ activity, say, done }) {
         <Icon icon={w.icon}/><b>{w.label || w.word}</b>
       </button>)}
     </div>
-    <p className="hint">Toca cada dibujo para escucharlo ({heard.length}/{activity.words.length})</p>
-    <button className="btn primary" disabled={heard.length < activity.words.length} onClick={() => done(0, activity.words.length)}>¡Terminado!</button>
+    <p className="hint">{tx(lang, 'listenHint')} ({heard.length}/{activity.words.length})</p>
+    <button className="btn primary" disabled={heard.length < activity.words.length} onClick={() => done(0, activity.words.length)}>{tx(lang, 'finish')}</button>
   </>
 }
 
 // Preguntas de elegir: sirve para "escucha y elige", cuestionarios y matemáticas
-function Choose({ rounds, say, done, noVoice: p_noVoice }) {
+function Choose({ rounds, say, done, noVoice: p_noVoice, lang = 'es' }) {
   const [i, setI] = useState(0)
   const f = useFeedback()
   const r = rounds[i]
@@ -41,13 +43,13 @@ function Choose({ rounds, say, done, noVoice: p_noVoice }) {
     f.right(() => i + 1 < rounds.length ? setI(i + 1) : done(f.mistakes.current, rounds.length))
   }
   return <>
-    <p className="count">{i + 1} de {rounds.length}</p>
+    <p className="count">{i + 1} {tx(lang, 'count')} {rounds.length}</p>
     <div className="question">
       {r.icon && <Icon icon={r.icon}/>}
       {r.visual}
       {r.text && <h3>{r.text}</h3>}
-      <Hear onClick={() => say(r.say)} label="Escuchar / repetir"/>
-      {p_noVoice && <p className="note">No hay voz disponible. Un adulto puede leer: <b>{r.say}</b></p>}
+      <Hear onClick={() => say(r.say)} label={tx(lang, 'repeat')}/>
+      {p_noVoice && <p className="note">{tx(lang, 'noVoice')} <b>{r.say}</b></p>}
     </div>
     <div className="grid options">{r.options.map(o =>
       <div key={i + '-' + o.value} className="opt">
@@ -57,7 +59,7 @@ function Choose({ rounds, say, done, noVoice: p_noVoice }) {
         {!o.icon && <button className="mini" onClick={() => say(String(o.value))} aria-label={'Escuchar ' + o.value}>🔊</button>}
       </div>)}
     </div>
-    <Feedback state={f.state}/>
+    <Feedback state={f.state} lang={lang}/>
   </>
 }
 
@@ -97,7 +99,7 @@ function Maths(p) {
   return <Choose {...p} rounds={rounds}/>
 }
 
-function Match({ activity, level, say, done }) {
+function Match({ activity, level, say, done, lang = 'es' }) {
   const words = useMemo(() => {
     const seen = new Set()
     return shuffle(activity.words).filter(w => !seen.has(w.icon) && seen.add(w.icon)).slice(0, level === 1 ? 3 : 5)
@@ -112,7 +114,7 @@ function Match({ activity, level, say, done }) {
     if (n.length === words.length) setTimeout(() => done(f.mistakes.current, words.length), 650)
   }
   return <>
-    <p className="hint">Toca una palabra y después su dibujo.</p>
+    <p className="hint">{tx(lang, 'matchHint')}</p>
     <div className="match">
       <div>{words.map(w => <button key={w.word} data-word={w.word} className={'card word' + (sel === w.word ? ' sel' : '')} disabled={ok.includes(w.word)} onClick={() => { setSel(w.word); say(w.word) }}>{w.word}</button>)}</div>
       <div>{right.map(w => <button key={w.word} data-target={w.word} className={'card' + (ok.includes(w.word) ? ' seen' : '')} disabled={ok.includes(w.word)} onClick={() => target(w)} aria-label={'dibujo ' + (ok.includes(w.word) ? w.word : '')}><Icon icon={w.icon}/></button>)}</div>
@@ -141,7 +143,7 @@ function Tile({ id, children, selected, onSelect, onDrop }) {
     onClick={() => onSelect()}>{children}</button>
 }
 
-function Spell({ activity, level, say, done }) {
+function Spell({ activity, level, say, done, lang = 'es' }) {
   const words = useMemo(() => sample(activity.words, level === 1 ? 3 : 4), [])
   const [i, setI] = useState(0)
   const word = words[i].word
@@ -164,7 +166,7 @@ function Spell({ activity, level, say, done }) {
       ? <button key={i + '-' + k} className={'slot' + (filled[k] ? ' full' : '')} data-zone={k} data-need={c} onClick={() => place(sel, k)} aria-label={'hueco ' + (k + 1)}>{filled[k] ? c : ''}</button>
       : <span key={i + '-' + k} className="slot fixed">{c}</span>)}
     </div>
-    <p className="hint">Arrastra cada letra a su hueco (o toca letra y hueco).</p>
+    <p className="hint">{tx(lang, 'spellHint')}</p>
     <div className="tray">{tiles.filter(t => !Object.values(filled).includes(t.id)).map(t =>
       <Tile key={t.id} id={t.ch} selected={sel?.id === t.id} onSelect={() => setSel(t)} onDrop={z => place(t, z)}>{t.ch}</Tile>)}
     </div>
@@ -172,7 +174,7 @@ function Spell({ activity, level, say, done }) {
   </>
 }
 
-function Sort({ activity, say, done }) {
+function Sort({ activity, say, done, lang = 'es' }) {
   const items = useMemo(() => shuffle(activity.items.map(([text, bin]) => ({ text, bin }))), [])
   const [placed, setPlaced] = useState([]), [sel, setSel] = useState(null)
   const f = useFeedback()
@@ -184,7 +186,7 @@ function Sort({ activity, say, done }) {
     if (n.length === items.length) setTimeout(() => done(f.mistakes.current, items.length), 650)
   }
   return <>
-    <p className="hint">Arrastra cada ficha a su cesta (o toca ficha y cesta).</p>
+    <p className="hint">{tx(lang, 'sortHint')}</p>
     <div className="tray">{items.filter(t => !placed.includes(t.text)).map(t =>
       <Tile key={t.text} id={t.text} selected={sel?.text === t.text} onSelect={() => { setSel(t); say(t.text) }} onDrop={z => place(t, z)}>{t.text}</Tile>)}
     </div>
@@ -195,7 +197,7 @@ function Sort({ activity, say, done }) {
   </>
 }
 
-function Order({ activity, say, done }) {
+function Order({ activity, say, done, lang = 'es' }) {
   const seq = activity.sequence
   const mixed = useMemo(() => shuffle(seq), [])
   const [n, setN] = useState(0)
@@ -207,7 +209,7 @@ function Order({ activity, say, done }) {
     if (n + 1 === seq.length) setTimeout(() => done(f.mistakes.current, seq.length), 650)
   }
   return <>
-    <p className="hint">Toca en orden, empezando por el primero.</p>
+    <p className="hint">{tx(lang, 'orderHint')}</p>
     <ol className="done-list">{seq.slice(0, n).map(x => <li key={x} className="chip">{x}</li>)}</ol>
     <div className="tray">{mixed.filter(x => seq.indexOf(x) >= n).map(x => <button key={x} className="tile" data-seq={seq.indexOf(x)} onClick={() => tap(x)}>{x}</button>)}</div>
     <Feedback state={f.state}/>
