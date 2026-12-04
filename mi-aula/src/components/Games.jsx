@@ -4,12 +4,13 @@ import Icon from './Icon.jsx'
 export const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]] } return r }
 const sample = (a, n) => shuffle(a).slice(0, n)
 const Hear = ({ onClick, label = 'Escuchar', lang = 'es' }) => <button className="btn hear" onClick={onClick}>🔊 {label}</button>
-const TXT = { es: { hear: 'Escuchar', repeat: 'Escuchar / repetir', listenHint: 'Toca cada dibujo para escucharlo', finish: '¡Terminado!', chooseHint: 'Mira, escucha y elige la respuesta correcta.', noVoice: 'No hay voz disponible. Un adulto puede leer:', count: 'de', veryGood: '🌟 ¡Muy bien!', tryAgain: '💪 Casi. Prueba otra vez.', matchHint: 'Toca una palabra y después su dibujo.', spellHint: 'Arrastra las letras para completar la palabra.', sortHint: 'Arrastra cada ficha a su cesta.', orderHint: 'Toca las fichas en orden, empezando por el primero.', whoHint: 'Escucha la descripción y toca la cara correcta.' }, en: { hear: 'Listen', repeat: 'Listen / repeat', listenHint: 'Tap each picture to hear the word', finish: 'Finished!', chooseHint: 'Look, listen and choose the correct answer.', noVoice: 'No voice is available. An adult can read:', count: 'of', veryGood: '🌟 Well done!', tryAgain: '💪 Nearly! Try again.', matchHint: 'Tap a word, then tap its picture.', spellHint: 'Drag the letters to complete the word.', sortHint: 'Drag each card into the correct basket.', orderHint: 'Tap the cards in order, starting with the first one.', whoHint: 'Listen to the description and tap the correct face.' } }
+const TXT = { es: { hear: 'Escuchar', repeat: 'Escuchar / repetir', listenHint: 'Toca cada dibujo para escucharlo', finish: '¡Terminado!', chooseHint: 'Mira, escucha y elige la respuesta correcta.', noVoice: '{tx(lang, 'noVoice')}', count: 'de', veryGood: '🌟 ¡Muy bien!', tryAgain: '💪 Casi. Prueba otra vez.', matchHint: '{tx(lang, 'matchHint')}', spellHint: 'Arrastra las letras para completar la palabra.', sortHint: 'Arrastra cada ficha a su cesta.', orderHint: 'Toca las fichas en orden, empezando por el primero.', whoHint: 'Escucha la descripción y toca la cara correcta.' }, en: { hear: 'Listen', repeat: 'Listen / repeat', listenHint: 'Tap each picture to hear the word', finish: 'Finished!', chooseHint: 'Look, listen and choose the correct answer.', noVoice: 'No voice is available. An adult can read:', count: 'of', veryGood: '🌟 Well done!', tryAgain: '💪 Nearly! Try again.', matchHint: 'Tap a word, then tap its picture.', spellHint: 'Drag the letters to complete the word.', sortHint: 'Drag each card into the correct basket.', orderHint: 'Tap the cards in order, starting with the first one.', whoHint: 'Listen to the description and tap the correct face.' } }
 const tx = (lang, key) => (TXT[lang] || TXT.es)[key]
 
-function Feedback({ state }) {
-  return <p className={'feedback ' + (state || '')} role="status">{state === 'ok' ? '🌟 ¡Muy bien!' : state === 'no' ? '💪 Casi. Prueba otra vez.' : ' '}</p>
+function Feedback({ state, lang = 'es' }) {
+  return <p className={'feedback ' + (state || '')} role="status">{state === 'ok' ? tx(lang, 'veryGood') : state === 'no' ? tx(lang, 'tryAgain') : ' '}</p>
 }
+
 function useFeedback() {
   const [state, set] = useState(null)
   const mistakes = useRef(0), busy = useRef(false)
@@ -119,7 +120,7 @@ function Match({ activity, level, say, done, lang = 'es' }) {
       <div>{words.map(w => <button key={w.word} data-word={w.word} className={'card word' + (sel === w.word ? ' sel' : '')} disabled={ok.includes(w.word)} onClick={() => { setSel(w.word); say(w.word) }}>{w.word}</button>)}</div>
       <div>{right.map(w => <button key={w.word} data-target={w.word} className={'card' + (ok.includes(w.word) ? ' seen' : '')} disabled={ok.includes(w.word)} onClick={() => target(w)} aria-label={'dibujo ' + (ok.includes(w.word) ? w.word : '')}><Icon icon={w.icon}/></button>)}</div>
     </div>
-    <Feedback state={f.state}/>
+    <Feedback state={f.state} lang={lang}/>
   </>
 }
 
@@ -161,7 +162,7 @@ function Spell({ activity, level, say, done, lang = 'es' }) {
   }
   return <>
     <p className="count">{i + 1} de {words.length}</p>
-    <div className="question"><Icon icon={words[i].icon}/><Hear onClick={() => say(word)} label="Escuchar / repetir"/></div>
+    <div className="question"><Icon icon={words[i].icon}/><Hear onClick={() => say(word)} label={tx(lang, 'repeat')}/></div>
     <div className="slots">{[...word].map((c, k) => gaps.includes(k)
       ? <button key={i + '-' + k} className={'slot' + (filled[k] ? ' full' : '')} data-zone={k} data-need={c} onClick={() => place(sel, k)} aria-label={'hueco ' + (k + 1)}>{filled[k] ? c : ''}</button>
       : <span key={i + '-' + k} className="slot fixed">{c}</span>)}
@@ -170,7 +171,7 @@ function Spell({ activity, level, say, done, lang = 'es' }) {
     <div className="tray">{tiles.filter(t => !Object.values(filled).includes(t.id)).map(t =>
       <Tile key={t.id} id={t.ch} selected={sel?.id === t.id} onSelect={() => setSel(t)} onDrop={z => place(t, z)}>{t.ch}</Tile>)}
     </div>
-    <Feedback state={f.state}/>
+    <Feedback state={f.state} lang={lang}/>
   </>
 }
 
@@ -193,7 +194,7 @@ function Sort({ activity, say, done, lang = 'es' }) {
     <div className="bins">{activity.bins.map((b, k) =>
       <button key={b} className="bin" data-zone={k} onClick={() => place(sel, k)}><h3>🧺 {b}</h3>{items.filter(t => t.bin === k && placed.includes(t.text)).map(t => <span key={t.text} className="chip">{t.text}</span>)}</button>)}
     </div>
-    <Feedback state={f.state}/>
+    <Feedback state={f.state} lang={lang}/>
   </>
 }
 
@@ -212,7 +213,7 @@ function Order({ activity, say, done, lang = 'es' }) {
     <p className="hint">{tx(lang, 'orderHint')}</p>
     <ol className="done-list">{seq.slice(0, n).map(x => <li key={x} className="chip">{x}</li>)}</ol>
     <div className="tray">{mixed.filter(x => seq.indexOf(x) >= n).map(x => <button key={x} className="tile" data-seq={seq.indexOf(x)} onClick={() => tap(x)}>{x}</button>)}</div>
-    <Feedback state={f.state}/>
+    <Feedback state={f.state} lang={lang}/>
   </>
 }
 
@@ -226,13 +227,13 @@ function Who(p) {
 
 export const games = { who: Who, listen: Listen, pick: Pick, quiz: Quiz, math: Maths, match: Match, spell: Spell, sort: Sort, order: Order }
 export const instructions = {
-  listen: 'Mira los dibujos y toca cada uno para escucharlo.',
-  pick: 'Escucha y toca el dibujo correcto.',
-  quiz: 'Mira, escucha y elige la respuesta correcta.',
-  math: 'Cuenta, piensa y elige la respuesta.',
-  match: 'Toca una palabra y después su dibujo.',
-  spell: 'Arrastra las letras para completar la palabra.',
-  sort: 'Arrastra cada ficha a su cesta.',
-  order: 'Toca las fichas en orden.',
-  who: 'Escucha la descripción y toca la cara correcta.'
+  listen: { es: 'Mira los dibujos y toca cada uno para escucharlo.', en: 'Look at the pictures and tap each one to hear the word.' },
+  pick: { es: 'Escucha y toca el dibujo correcto.', en: 'Listen and tap the correct picture.' },
+  quiz: { es: 'Mira, escucha y elige la respuesta correcta.', en: 'Look, listen and choose the correct answer.' },
+  math: { es: 'Cuenta, piensa y elige la respuesta.', en: 'Count, think and choose the answer.' },
+  match: { es: 'Toca una palabra y después su dibujo.', en: 'Tap a word and then its picture.' },
+  spell: { es: 'Arrastra las letras para completar la palabra.', en: 'Drag the letters to complete the word.' },
+  sort: { es: 'Arrastra cada ficha a su cesta.', en: 'Drag each card into the correct basket.' },
+  order: { es: 'Toca las fichas en orden.', en: 'Tap the cards in the correct order.' },
+  who: { es: 'Escucha la descripción y toca la cara correcta.', en: 'Listen to the description and tap the correct face.' }
 }
