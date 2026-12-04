@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#b8e3ff"/><stop offset="1" stop-color="#e7d9ff"/></linearGradient><linearGradient id="book" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#ffe8b8"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/><circle cx="410" cy="93" r="36" fill="#fff5c9"/><path d="M75 366c20-100 87-151 181-151s161 51 181 151v54H75z" fill="#fff" opacity=".8"/>
+<path d="M154 197 119 92q-8-24 17-11l89 48 62 0 89-48q25-13 17 11l-35 105q-32 58-102 58t-102-58" fill="#e87932" stroke="#9e4b2b" stroke-width="10" stroke-linejoin="round"/>
+<path d="M166 189q90 82 180 0l-17 84q-73 57-146 0z" fill="#fff0d6"/>
+<ellipse cx="211" cy="191" rx="13" ry="20" fill="#302b45"/><ellipse cx="301" cy="191" rx="13" ry="20" fill="#302b45"/><circle cx="215" cy="184" r="5" fill="#fff"/><circle cx="305" cy="184" r="5" fill="#fff"/>
+<ellipse cx="256" cy="231" rx="25" ry="17" fill="#fff"/><path d="M244 226q12-15 24 0q-12 17-24 0" fill="#49344a"/><path d="M256 244q-14 17-28 0" fill="none" stroke="#49344a" stroke-width="6" stroke-linecap="round"/>
+<path d="M132 334q124-64 248 0v92q-124-60-248 0z" fill="url(#book)" stroke="#6b5cc7" stroke-width="12"/><path d="M256 334v91" stroke="#6b5cc7" stroke-width="8"/><path d="m193 366 25 0m-25 24 39 0m68-24 25 0m-25 24 39 0" stroke="#8ebbe8" stroke-width="8" stroke-linecap="round"/>
+<path d="m256 65 10 23 25 2-19 16 6 24-22-13-22 13 6-24-19-16 25-2z" fill="#ffca55" stroke="#fff" stroke-width="5"/>
+<text x="256" y="485" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="800" fill="#51439c">MI AULA</text></svg>
