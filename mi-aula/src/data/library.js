@@ -101,5 +101,83 @@ const vowelSet = (id, list, lang, title) => ({ id, title, pages: 'Material de la
 export const vowels = { id: 'vocales', name: 'Vocales', icon: '🔤', color: '#fff0b8', units: [
   vowelSet('vo-es', es, 'es-ES', 'Vocales en español'), vowelSet('vo-en', en, 'en', 'Vowels in English') ] }
 
+
+// Unidad 3 ampliada a partir de las capturas aportadas por la familia (Lengua, pp. 70–103).
+// Actividades originales basadas en los objetivos visibles; no reproducen páginas ni ilustraciones.
+const lenguaU3 = (() => {
+  const groups = [
+    ['Ñ', [['leña','🪵'],['niño','👦'],['piña','🍍'],['muñeca','🪆'],['montaña','🏔️']]],
+    ['LL', [['llave','🔑'],['lluvia','🌧️'],['llama','🦙'],['caballo','🐴'],['botella','🍼']]],
+    ['Y', [['yate','⛵'],['yema','🥚'],['yogur','🥣'],['yoyo','🪀'],['payaso','🤡']]],
+    ['J', [['jaula','🪺'],['jirafa','🦒'],['jabón','🧼'],['joya','💎'],['jefe','🧑‍✈️']]],
+    ['Z', [['zanahoria','🥕'],['zueco','👞'],['taza','☕'],['lazo','🎀'],['cereza','🍒']]],
+    ['V', [['volcán','🌋'],['vela','🕯️'],['vaca','🐮'],['vestido','👗'],['avión','✈️']]],
+    ['B', [['ballena','🐋'],['billete','💶'],['balón','⚽'],['abeja','🐝'],['bañera','🛁']]]
+  ];
+  const activities = groups.flatMap(([letter, pairs]) => {
+    const words = pairs.map(([word, icon]) => w(word, icon));
+    return [
+      listen('le-u3-'+letter+'-l','Escucha palabras con '+letter,words),
+      pick('le-u3-'+letter+'-p','Encuentra el sonido '+letter,words),
+      match('le-u3-'+letter+'-m','Relaciona palabra y dibujo',words),
+      spell('le-u3-'+letter+'-s','Completa las palabras',words)
+    ];
+  });
+  const syllables = [
+    q('¿Cuántas sílabas tiene «lata»?','🥫','2',['1','2','3']),
+    q('¿Cuántas sílabas tiene «comida»?','🍽️','3',['1','2','3']),
+    q('¿Qué palabra tiene tres sílabas?','🖼️','comida',['lata','pez','comida']),
+    q('¿Qué palabra tiene dos sílabas?','🖼️','lata',['comida','mariposa','lata'])
+  ];
+  activities.push(
+    quiz('le-u3-silabas','Palabras y sílabas',syllables),
+    sort('le-u3-tipo','Palabras cortas y largas',['2 sílabas','3 sílabas'],[['lata',0],['comida',1],['casa',0],['zanahoria',1]]),
+    quiz('le-u3-frases','Construye oraciones',[
+      q('¿Cuál es una oración completa?','🧒','La niña juega.',['La niña juega.','Niña la.','Juega niña la.']),
+      q('¿Qué necesita una oración al final?','✏️','Punto',['Coma','Punto','Guion'])
+    ]),
+    quiz('le-u3-menu','Comprende un menú',[
+      q('¿Qué plato contiene verduras?','🥗','Ensalada verde',['Compota','Ensalada verde','Yogur']),
+      q('¿Qué puede terminar con una fruta?','🍓','Un menú',['Una letra','Un menú','Una sílaba'])
+    ]),
+    order('le-u3-orden','Ordena las palabras de la frase',['La','niña','lee'])
+  );
+  return {id:'le-u3',title:'Unidad 3 · Letras, sílabas y textos',pages:'Capturas aportadas: pp. 70–103',lang:'es-ES',activities};
+})();
+subjects.find(s => s.id === 'lengua').units.push(lenguaU3);
+
+// Unidad 3 de Matemáticas a partir de las capturas aportadas (pp. 57–81).
+const matesU3 = {
+  id:'ma-u3', title:'Unidad 3 · Números hasta el 19, formas y problemas',
+  pages:'Capturas aportadas: pp. 57–81', lang:'es-ES',
+  activities:[
+    {id:'ma-u3-count',type:'math',title:'Cuenta hasta el 19',kind:'count'},
+    {id:'ma-u3-tens',type:'math',title:'Decenas y unidades',kind:'tens'},
+    {id:'ma-u3-neighbour',type:'math',title:'Número anterior y posterior',kind:'neighbour'},
+    {id:'ma-u3-add',type:'math',title:'Sumas hasta el 19',kind:'add'},
+    {id:'ma-u3-sub',type:'math',title:'Restas sencillas',kind:'sub'},
+    order('ma-u3-order','Ordena los números del 0 al 19',Array.from({length:20},(_,i)=>String(i))),
+    sort('ma-u3-lines','Tipos de líneas',['curvas','rectas','poligonales'],[['onda curva',0],['línea recta',1],['zigzag',2],['círculo',0],['segmento',1],['hexágono',2]]),
+    match('ma-u3-shapes','Relaciona las formas',[
+      w('círculo','⚪'),w('cuadrado','🟦'),w('triángulo','🔺')
+    ]),
+    quiz('ma-u3-equal','El signo igual',[
+      q('¿Qué significa el signo igual?','⚖️','Tiene el mismo valor',['Es mayor','Tiene el mismo valor','Es menor']),
+      q('¿Qué suma vale 8?','🍊','4 + 4',['4 + 3','4 + 4','5 + 4']),
+      q('¿Qué resta vale 5?','🧮','8 − 3',['8 − 2','8 − 3','9 − 3'])
+    ]),
+    quiz('ma-u3-problems','Piensa y resuelve problemas',[
+      q('Hay 3 bicis azules y 2 rojas. ¿Cuántas hay en total?','🚲','5',['4','5','6']),
+      q('Hay 6 coches y se van 2. ¿Cuántos quedan?','🚗','4',['3','4','8']),
+      q('Hay 3 pelotas y llegan 2 más. ¿Cuántas hay?','⚽','5',['1','5','6'])
+    ]),
+    quiz('ma-u3-pictograms','Lee un pictograma',[
+      q('Si cada dibujo representa 1 globo, ¿qué indica contar 4 dibujos?','🎈','4 globos',['3 globos','4 globos','5 globos']),
+      q('¿Qué hacemos para comparar dos grupos?','📊','Contar los elementos',['Ignorarlos','Contar los elementos','Cambiar los dibujos'])
+    ])
+  ]
+};
+subjects.find(s => s.id === 'mates').units.push(matesU3);
+
 export const allSubjects = [vowels, ...subjects]
 export const allActivities = allSubjects.flatMap(s => s.units.flatMap(u => u.activities.map(a => ({ ...a, subject: s, unit: u }))))
