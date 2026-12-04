@@ -3,13 +3,32 @@ import Icon from './Icon.jsx'
 
 export const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]] } return r }
 const sample = (a, n) => shuffle(a).slice(0, n)
-const Hear = ({ onClick, label = 'Escuchar', lang = 'es' }) => <button className="btn hear" onClick={onClick}>🔊 {label}</button>
-const TXT = { es: { hear: 'Escuchar', repeat: 'Escuchar / repetir', listenHint: 'Toca cada dibujo para escucharlo', finish: '¡Terminado!', chooseHint: 'Mira, escucha y elige la respuesta correcta.', noVoice: '{tx(lang, 'noVoice')}', count: 'de', veryGood: '🌟 ¡Muy bien!', tryAgain: '💪 Casi. Prueba otra vez.', matchHint: '{tx(lang, 'matchHint')}', spellHint: 'Arrastra las letras para completar la palabra.', sortHint: 'Arrastra cada ficha a su cesta.', orderHint: 'Toca las fichas en orden, empezando por el primero.', whoHint: 'Escucha la descripción y toca la cara correcta.' }, en: { hear: 'Listen', repeat: 'Listen / repeat', listenHint: 'Tap each picture to hear the word', finish: 'Finished!', chooseHint: 'Look, listen and choose the correct answer.', noVoice: 'No voice is available. An adult can read:', count: 'of', veryGood: '🌟 Well done!', tryAgain: '💪 Nearly! Try again.', matchHint: 'Tap a word, then tap its picture.', spellHint: 'Drag the letters to complete the word.', sortHint: 'Drag each card into the correct basket.', orderHint: 'Tap the cards in order, starting with the first one.', whoHint: 'Listen to the description and tap the correct face.' } }
-const tx = (lang, key) => (TXT[lang] || TXT.es)[key]
-
-function Feedback({ state, lang = 'es' }) {
-  return <p className={'feedback ' + (state || '')} role="status">{state === 'ok' ? tx(lang, 'veryGood') : state === 'no' ? tx(lang, 'tryAgain') : ' '}</p>
+const Hear = ({ onClick, label = 'Listen' }) => <button className="btn hear" onClick={onClick}>🔊 {label}</button>
+const TXT = {
+  es: {
+    hear: 'Escuchar', repeat: 'Escuchar / repetir', listenHint: 'Toca cada dibujo para escucharlo',
+    finish: '¡Terminado!', chooseHint: 'Mira, escucha y elige la respuesta correcta.',
+    noVoice: '{tx(lang, 'noVoice')}', count: 'de',
+    veryGood: '🌟 ¡Muy bien!', tryAgain: '💪 Casi. Prueba otra vez.',
+    matchHint: '{tx(lang, 'matchHint')}',
+    spellHint: 'Arrastra las letras para completar la palabra.',
+    sortHint: 'Arrastra cada ficha a su cesta.',
+    orderHint: 'Toca las fichas en orden, empezando por el primero.',
+    whoHint: 'Escucha la descripción y toca la cara correcta.'
+  },
+  en: {
+    hear: 'Listen', repeat: 'Listen / repeat', listenHint: 'Tap each picture to hear the word',
+    finish: 'Finished!', chooseHint: 'Look, listen and choose the correct answer.',
+    noVoice: 'No voice is available. An adult can read:', count: 'of',
+    veryGood: '🌟 Well done!', tryAgain: '💪 Almost! Try again.',
+    matchHint: 'Tap a word and then its picture.',
+    spellHint: 'Drag the letters to complete the word.',
+    sortHint: 'Drag each card into the correct basket.',
+    orderHint: 'Tap the cards in order, starting with the first one.',
+    whoHint: 'Listen to the description and tap the correct face.'
+  }
 }
+const tx = (lang, key) => (TXT[lang] || TXT.es)[key]
 
 function useFeedback() {
   const [state, set] = useState(null)
